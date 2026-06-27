@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>小手机 · 下载</title>
+<style>
+  :root { --pink:#ffd1e0; --green:#07c160; --ink:#3a383a; --sub:#9a8f93; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(160deg, var(--pink) 0%, #fff 55%);
+    color: var(--ink); min-height: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 64px 24px calc(40px + env(safe-area-inset-bottom));
+  }
+  .icon { width: 132px; height: 132px; border-radius: 30px; image-rendering: pixelated;
+    box-shadow: 0 10px 30px rgba(255,120,160,0.35); }
+  h1 { font-size: 30px; margin: 22px 0 4px; letter-spacing: 2px; }
+  .ver { color: var(--sub); font-size: 14px; margin-bottom: 2px; }
+  .date { color: var(--sub); font-size: 12px; }
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-top: 38px; width: 100%; max-width: 340px; height: 56px;
+    background: var(--green); color: #fff; font-size: 18px; font-weight: 600;
+    border: none; border-radius: 28px; text-decoration: none;
+    box-shadow: 0 8px 22px rgba(7,193,96,0.35);
+  }
+  .btn:active { transform: translateY(1px); filter: brightness(0.96); }
+  .size { color: var(--sub); font-size: 12px; margin-top: 12px; }
+  .tip { margin-top: 34px; max-width: 360px; font-size: 13px; line-height: 1.9;
+    color: var(--sub); background: rgba(255,255,255,0.6); border-radius: 14px; padding: 16px 18px; }
+  .tip b { color: var(--ink); }
+  .notes { margin-top: 22px; max-width: 360px; width: 100%; font-size: 13px; color: var(--ink); }
+  .notes h2 { font-size: 14px; color: var(--sub); font-weight: 600; margin: 0 0 8px; }
+  .notes ul { margin: 0; padding-left: 18px; line-height: 1.8; }
+</style>
+</head>
+<body>
+  <img class="icon" src="./icon.png" alt="小手机" />
+  <h1>小手机</h1>
+  <div class="ver" id="ver">最新版</div>
+  <div class="date" id="date"></div>
+
+  <!-- 「latest」永久直链：始终指向最新 release 里名为 app-release.apk 的资产。
+       注册好 GitHub 建仓后，把 qwq451141422-maker/xiaoshouji 改成你的（如 lixinyi/xiaoshouji）。 -->
+  <a class="btn" id="dl" href="https://github.com/qwq451141422-maker/xiaoshouji/releases/latest/download/app-release.apk">
+    ⬇ 下载安装包
+  </a>
+  <div class="size">Android · 约 66 MB · 点开后允许「未知来源」安装</div>
+
+  <div class="tip">
+    <b>怎么装：</b>用手机浏览器打开本页 → 点「下载安装包」→ 下完点开 →
+    系统拦截时选<b>允许安装</b> → 桌面出现粉色小兔头「小手机」。<br />
+    <b>升级：</b>直接装新版即可<b>覆盖旧版</b>、聊天数据不丢（签名一致）。
+  </div>
+
+  <div class="notes">
+    <h2>更新记录</h2>
+    <ul id="changelog">
+      <li>v1.0.0 · 首个真机测试版</li>
+    </ul>
+  </div>
+
+  <script>
+    // 显示版本号：从 latest release 的 tag 读（建仓填好 qwq451141422-maker/xiaoshouji 后自动生效）
+    const REPO = 'qwq451141422-maker/xiaoshouji';
+    fetch('https://api.github.com/repos/' + REPO + '/releases/latest')
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d) return;
+        document.getElementById('ver').textContent = '最新版 ' + (d.tag_name || '');
+        if (d.published_at) document.getElementById('date').textContent = d.published_at.slice(0, 10);
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
