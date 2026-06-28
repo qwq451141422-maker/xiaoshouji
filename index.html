@@ -59,19 +59,35 @@
   <div class="notes">
     <h2>更新记录</h2>
     <ul id="changelog">
-      <li>v1.0.0 · 首个真机测试版</li>
+      <li>加载中…</li>
     </ul>
   </div>
 
   <script>
-    // 显示版本号：从 latest release 的 tag 读（建仓填好 qwq451141422-maker/xiaoshouji 后自动生效）
     const REPO = 'qwq451141422-maker/xiaoshouji';
+    function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    // 顶部最新版号
     fetch('https://api.github.com/repos/' + REPO + '/releases/latest')
       .then(r => r.ok ? r.json() : null)
       .then(d => {
         if (!d) return;
         document.getElementById('ver').textContent = '最新版 ' + (d.tag_name || '');
         if (d.published_at) document.getElementById('date').textContent = d.published_at.slice(0, 10);
+      })
+      .catch(() => {});
+    // 更新记录：自动列出全部 release（发版后自动更新，无需改本页）
+    fetch('https://api.github.com/repos/' + REPO + '/releases')
+      .then(r => r.ok ? r.json() : null)
+      .then(list => {
+        if (!list || !list.length) return;
+        document.getElementById('changelog').innerHTML = list.map(function (rel) {
+          var date = (rel.published_at || '').slice(0, 10);
+          var body = (rel.body || '').trim();
+          return '<li style="margin-bottom:12px;"><b>' + esc(rel.tag_name) + '</b>'
+            + (date ? ' · ' + date : '')
+            + (body ? '<br><span style="color:var(--sub);">' + esc(body) + '</span>' : '')
+            + '</li>';
+        }).join('');
       })
       .catch(() => {});
   </script>
